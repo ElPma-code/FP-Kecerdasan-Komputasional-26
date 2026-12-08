@@ -17,7 +17,7 @@
 | Judul       | Penilaian Kualitas Air Tambak Udang Menggunakan FIS (Mamdani, Sugeno, Tsukamoto): Re-implementasi, Audit, dan Perbaikan pada Data Tambak Asli                                                                                        |
 | Anggota     | Elyne (Maria Putu Evelyne Corena Puryatma, 5054251011), Aira (Rafa Rizki Aira Swala, 5054251017), Arfy (Dinnetza Araafya Yudetti, 5054251018), Toriq (A. Toriq Azhar, 5054251047), Gabby (Kadek Nathania Gavrila Astika, 5054251050) |
 | Repo        | https://github.com/ElPma-code/Kecerdasan-Komputasional-FP-2026                                                                                                                                                                       |
-| Status      | ✅ Review kritis paper · ✅ Slide review · ✅ Dataset asli di repo · ✅ README diperbarui (8 Des: data asli, tanpa optimizer) · ⏳ Notebook S1–S5 · ⏳ Laporan & slide hasil                                                         |
+| Status      | ✅ Review kritis paper · ✅ Slide review · ✅ Dataset asli di repo · ✅ README diperbarui (data asli, tanpa optimizer) · ⏳ Notebook S1–S5 · ⏳ Laporan & slide hasil                                                                |
 
 ---
 
@@ -25,7 +25,7 @@
 
 ```
 Kecerdasan-Komputasional-FP-2026/
-├── README.md                       ← proposal (sudah diperbarui 8 Des)
+├── README.md                       ← proposal (sudah diperbarui)
 ├── requirements.txt                ← numpy, pandas, scipy, scikit-learn, matplotlib (catat versi)
 ├── .gitignore                      ← minimal: .DS_Store, __pycache__/, .ipynb_checkpoints/
 ├── Source/
@@ -587,15 +587,15 @@ Prinsip: satu orang memegang satu modul `src/` sampai akhir, dan setiap modul pu
 | T6   | Rapat progres mingguan 15–30 menit                                                                                                                        | Semua                     | tiap minggu |
 | T7   | Slide dan laporan akhir (2–3 slide per orang dari skenarionya)                                                                                            | Semua, dikoordinasi Elyne | 5           |
 
-### Timeline (deadline diasumsikan minggu ke-2 Januari 2027; sesuaikan)
+### Timeline (5 minggu; sesuaikan dengan deadline)
 
-| Minggu | Tanggal                  | Milestone                                                                                                                                                        |
-| ------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | 8 – 14 Des 2026          | **M1:** struktur repo, `requirements.txt`, `.gitignore`; keputusan T1/T2/T4; `load()`/`qc()` draf; `evaluate.py` dengan dummy                                    |
-| 2      | 15 – 21 Des 2026         | **M2:** `real_qc.csv` final (Toriq, paling lambat Rabu 16 Des); `fis_fixed.py` + uji unit (Elyne); `fis_paper.py` + S1 bagian 1–5 (Arfy); `robustness.py` (Aira) |
-| 3      | 22 – 28 Des 2026         | **M3:** S1 selesai, S3 dan S4 di data asli, S5 bagian noise                                                                                                      |
-| 4      | 29 Des 2026 – 4 Jan 2027 | **M4:** S5 sweep & sensitivitas, cek silang (T5), export JSON, findings tiap skenario                                                                            |
-| 5      | 5 – 11 Jan 2027          | **M5:** laporan, slide, latihan presentasi, pengumpulan                                                                                                          |
+| No  | Milestone                                                                                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **M1:** struktur repo, `requirements.txt`, `.gitignore`; keputusan T1/T2/T4; `load()`/`qc()` draf; `evaluate.py` dengan dummy                                             |
+| 2   | **M2:** `real_qc.csv` final (Toriq, paling lambat pertengahan minggu 2); `fis_fixed.py` + uji unit (Elyne); `fis_paper.py` + S1 bagian 1–5 (Arfy); `robustness.py` (Aira) |
+| 3   | **M3:** S1 selesai, S3 dan S4 di data asli, S5 bagian noise                                                                                                               |
+| 4   | **M4:** S5 sweep & sensitivitas, cek silang (T5), export JSON, findings tiap skenario                                                                                     |
+| 5   | **M5:** laporan, slide, latihan presentasi, pengumpulan                                                                                                                   |
 
 ```
 Minggu        1              2                  3                  4                    5
