@@ -2,7 +2,7 @@
 
 ## 1. Judul, Anggota, dan Dataset
 
-- **Judul** : Penilaian Kualitas Air Tambak Udang Menggunakan Fuzzy Inference System (Mamdani, Sugeno, Tsukamoto): Re-implementasi, Perbaikan, dan Optimasi dengan Algoritma Evolusioner
+- **Judul** : Fuzzy Implementation in Shrimp Pond Water
 - **Anggota** :
 
 1. Maria Putu Evelyne Corena Puryatma - 5054251011
@@ -11,48 +11,55 @@
 4. A. Toriq azhar - 5054251047
 5. Kadek Nathania Gavrila Astika - 5054251050
 
-- **Dataset** : Data kualitas air tambak udang dengan 4 parameter (DO, pH, suhu, salinitas). Data asli paper (994 record dari tambak Keputih, Sukolilo, Surabaya, Desember 2024 - April 2025) tidak dipublikasikan, sehingga uji coba awal memakai **data sintetis** dari simulator tambak (5.400 record) yang meniru kondisi pada paper. Data asli dapat dipakai jika diperoleh dari penulis.
+- **Dataset** : Data sensor kualitas air tambak udang dari program pengabdian masyarakat (Pengmas) 2024, file `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv`. Berisi 994 record dengan 4 parameter (DO, pH, suhu, salinitas) dan timestamp. Jumlah record sama dengan dataset paper (994), tetapi periode di file adalah 9 Mei sampai 7 Desember 2024, sedangkan paper menulis Desember 2024 sampai April 2025, sehingga asal data perlu dikonfirmasi ke pemberi data. Project ini hanya memakai data asli ini, tanpa data sintetis.
 
 ## 2. Latar Belakang Singkat
 
 Indonesia adalah salah satu produsen udang terbesar, dan udang vaname menjadi komoditas utama budidaya tambak. Masalah terbesar dalam pengelolaan tambak adalah kualitas air yang terus berubah: oksigen terlarut (DO) dan pH naik-turun setiap hari mengikuti fotosintesis fitoplankton, sedangkan hujan menurunkan suhu dan salinitas. Batas antara air "baik" dan "buruk" juga tidak tegas, sehingga fuzzy logic cocok dipakai untuk menilai kualitas air secara linguistik dan mudah dipahami petambak.
 
-Paper acuan (Santi dkk., 2026) membandingkan FIS Mamdani, Sugeno, dan Tsukamoto untuk klasifikasi kualitas air tambak udang dan menyimpulkan Mamdani paling konsisten (akurasi 0,800). Hasil review kritis kami menemukan bahwa model yang dipublikasikan bertentangan dengan standar paper itu sendiri: kolam yang ideal menurut Tabel 1 diklasifikasikan "Bad", kolam berbahaya diklasifikasikan "Good", rule base hanya mencakup 68 dari 256 kombinasi, Tabel 4 tidak dapat direproduksi, dan evaluasinya bersifat sirkular karena label "pakar" dibuat dari ambang batas yang sama. Karena itu, project ini me-re-implementasi paper tersebut dengan mempertahankan kelebihannya, memperbaiki kelemahannya, dan menguji apakah optimasi diperlukan.
+Paper acuan (Santi dkk., 2026) membandingkan FIS Mamdani, Sugeno, dan Tsukamoto untuk klasifikasi kualitas air tambak udang dan menyimpulkan Mamdani paling konsisten (akurasi 0,800). Hasil review kritis kami menemukan bahwa model yang dipublikasikan bertentangan dengan standar paper itu sendiri: kolam yang ideal menurut Tabel 1 diklasifikasikan "Bad", kolam berbahaya diklasifikasikan "Good", rule base hanya mencakup 68 dari 256 kombinasi, Tabel 4 tidak dapat direproduksi, dan evaluasinya bersifat sirkular karena label "pakar" dibuat dari ambang batas yang sama. Karena itu, project ini me-re-implementasi paper tersebut pada data tambak asli dengan mempertahankan kelebihannya dan memperbaiki kelemahannya.
 
-| Kelemahan paper                                                              | Perbaikan                                                                                           |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| MF "semakin tinggi semakin baik"; himpunan Good berada di luar rentang ideal | MF dua sisi dari ambang batas standar; titik silang μ = 0,5 tepat di ambang; partisi Ruspini        |
-| Transisi lebih sempit dari akurasi sensor (pH 7,4-7,5)                       | Lebar transisi minimal 3 × akurasi sensor                                                           |
-| Rule base 68/256, salinitas hanya Medium/Good, banyak input tanpa output     | Rule base lengkap 256 aturan (logika worst-case), dicek kelengkapan, konsistensi, dan monotonisitas |
-| Sisi output (himpunan output, konstanta, cut point) tidak dipublikasikan     | Semua parameter output Mamdani, Sugeno, dan Tsukamoto ditulis eksplisit                             |
-| Nilai tidak masuk akal (pH 2,8; suhu 0,5 °C) tetap diklasifikasikan          | Quality control: cek plausibilitas, sensor macet, dan dropout; nilai rusak tidak diklasifikasikan   |
-| Evaluasi terhadap label ambang batas (sirkular), metrik weighted             | Label independen, metrik macro, confusion matrix, uji McNemar, confidence interval block bootstrap  |
+Optimasi parameter dengan algoritma evolusioner (GA, DE, PSO) tidak dipakai. Label referensi dibuat dari ambang batas yang sama dengan rule base, sehingga tuning terhadap label itu hanya menyempitkan transisi fuzzy sampai model kembali menjadi aturan crisp (lihat Bagian 5).
 
-Yang dipertahankan dari paper: 4 input dan 4 kelas yang sama, ambang batas pakar (Section 2.3), perbandingan ketiga metode pada MF dan rule base yang identik, serta interpretabilitas (setiap output disertai derajat keanggotaan dan aturan yang aktif).
+| Kelemahan paper                                                              | Perbaikan                                                                                                                                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MF "semakin tinggi semakin baik"; himpunan Good berada di luar rentang ideal | MF dua sisi dari ambang batas standar; titik silang μ = 0,5 tepat di ambang; partisi Ruspini                                                                       |
+| Transisi lebih sempit dari akurasi sensor (pH 7,4-7,5)                       | Lebar transisi 3 × akurasi sensor, dibatasi jarak ke ambang tetangga (minimal 2 × akurasi)                                                                         |
+| Rule base 68/256, salinitas hanya Medium/Good, banyak input tanpa output     | Rule base lengkap 256 aturan (logika worst-case), dicek kelengkapan, konsistensi, dan monotonisitas                                                                |
+| Sisi output (himpunan output, konstanta, cut point) tidak dipublikasikan     | Semua parameter output Mamdani, Sugeno, dan Tsukamoto ditulis eksplisit; rumus Tsukamoto dan interpolasi diperbaiki                                                |
+| Nilai tidak masuk akal (pH 2,8; suhu 0,5 °C) tetap diklasifikasikan          | Quality control: cek plausibilitas dan sensor macet; nilai rusak tidak diklasifikasikan                                                                            |
+| Salinitas 0 diisi dengan interpolasi                                         | Salinitas 0 sepanjang sesi dianggap tidak terukur, bukan diinterpolasi; interpolasi hanya untuk celah pendek dalam satu sesi                                       |
+| Evaluasi terhadap label ambang batas (sirkular), metrik weighted             | Evaluasi sifat model: coverage, kasus kewajaran, metrik per kelas dan macro, kesepakatan antarmetode, McNemar, CI block bootstrap per sesi, ketahanan noise sensor |
+
+Yang dipertahankan dari paper: 4 input dan 4 kelas yang sama, ambang pakar (Section 2.3) setelah diperbaiki, perbandingan ketiga metode pada MF dan rule base yang identik, serta interpretabilitas (setiap output disertai derajat keanggotaan dan aturan yang aktif).
 
 ## 3. Deskripsi Singkat Dataset
 
-| Variabel         | Satuan | Rentang "Good" (standar) | Akurasi sensor           |
-| ---------------- | ------ | ------------------------ | ------------------------ |
-| Oksigen terlarut | mg/L   | ≥ 5                      | ±0,3 (asumsi)            |
-| pH               | -      | 7,5 - 8,5                | ±0,1 (DFRobot pH sensor) |
-| Suhu             | °C     | 28 - 32                  | ±0,5 (DS18B20)           |
-| Salinitas        | ppt    | 15 - 30                  | ±1,0 (asumsi)            |
+| Variabel         | Satuan | Rentang di data                  | Rentang "Good" (standar) | Akurasi / resolusi sensor                   |
+| ---------------- | ------ | -------------------------------- | ------------------------ | ------------------------------------------- |
+| Oksigen terlarut | mg/L   | 4 - 7 (hanya bilangan bulat)     | ≥ 5                      | Resolusi data 1 mg/L; akurasi ±0,3 (asumsi) |
+| pH               | -      | 0,78 - 10,62                     | 7,5 - 8,5                | ±0,1 (DFRobot pH sensor)                    |
+| Suhu             | °C     | 16,0 - 34,6                      | 28 - 32                  | ±0,5 (DS18B20)                              |
+| Salinitas        | ppt    | 0 - 44,3 (627 record bernilai 0) | 15 - 30                  | ±1,0 (asumsi)                               |
 
 - **Kelas** : Very Bad, Bad, Medium, Good
-- **Data sintetis** : 6 kolam × 150 hari × 6 pembacaan per hari (setiap 4 jam) = 5.400 record. Simulator meniru siklus harian DO dan pH, aerasi malam, hujan, kematian massal alga (algal crash), sensor noise, serta kerusakan sensor seperti pada paper (salinitas terbaca 0, DO macet di 30 mg/L, pH 2,8, suhu 0,5 °C).
-- **Preprocessing** : 43 dropout salinitas diimputasi dengan interpolasi linear, 17 record rusak dikeluarkan, sehingga 5.383 record dipakai.
-- **Split** : berdasarkan waktu per kolam, train = hari 0-104 (3.764 record), test = hari 105-149 (1.619 record).
-- **Label** :
-  1. Label standar: kelas worst-case dari ambang batas Section 2.3 (sudah diperbaiki).
-  2. Label panel pakar (simulasi): 3 pakar dengan rentang toleransi masing-masing, Fleiss' κ = 0,639. Kesesuaian dengan label standar 71,9%.
+- **Struktur data** : 19 sesi pengukuran pada 18 hari (WIB), sekitar 1 pembacaan per menit di dalam sesi. Tidak ada kolom kolam. Timestamp tercatat dalam UTC dan dikonversi ke WIB. Desimal memakai koma dan ada 5 kolom kosong di akhir.
+- **Quality control** (aturan default, difinalkan di notebook data):
+  1. Plausibilitas: pH di luar 4-11, suhu di luar 15-40 °C, atau DO di luar 0-20 mg/L ditolak. Hasilnya 153 record ditolak, semuanya pH < 4, termasuk pH 1,042 yang terbaca sama 31 kali berturut-turut dan pH 3,137 sebanyak 22 kali.
+  2. Sensor macet: 10 atau lebih nilai pH identik berturut-turut dalam satu sesi ditolak.
+  3. Salinitas 0: diinterpolasi linear hanya jika celahnya ≤ 3 pembacaan di dalam satu sesi. Selain itu salinitas dianggap tidak terukur (554 record; 10 dari 19 sesi bernilai 0 dari awal sampai akhir sesi).
+  - Hasil: 287 record lolos QC (dari 6 sesi), 0 diimputasi, 554 tanpa salinitas, 153 ditolak.
+- **Label standar** : kelas terburuk (worst-case) dari keempat parameter menurut ambang Section 2.3 yang sudah diperbaiki: tumpang-tindih pH 7,0-7,5 dipecah di 7,2, celah pH 9,5-10 menjadi Very Bad, dan DO Good menjadi ≥ 5 mg/L.
+- **Split** : tidak ada data latih. FIS disusun dari pengetahuan pakar dan tidak di-fit ke data, sehingga seluruh record yang lolos QC menjadi data uji. Confidence interval dihitung dengan block bootstrap per sesi.
 
-| Kelas    | Label standar | Label panel pakar |
-| -------- | ------------- | ----------------- |
-| Very Bad | 6,7%          | 9,9%              |
-| Bad      | 20,0%         | 14,7%             |
-| Medium   | 40,0%         | 25,2%             |
-| Good     | 33,3%         | 50,2%             |
+| Kelas    | Semua record (994) | Lolos QC (287) |
+| -------- | ------------------ | -------------- |
+| Very Bad | 857 (86,2%)        | 150 (52,3%)    |
+| Bad      | 137 (13,8%)        | 137 (47,7%)    |
+| Medium   | 0                  | 0              |
+| Good     | 0                  | 0              |
+
+Data asli tidak memuat kelas Medium dan Good menurut standar paper sendiri. Kelas Medium dan Good diuji lewat kasus kewajaran dan grid pemeriksaan model (bukan dataset).
 
 ## 4. Rencana Metode
 
@@ -60,34 +67,33 @@ Yang dipertahankan dari paper: 4 input dan 4 kelas yang sama, ambang batas pakar
 
 Model dipilih berdasarkan paper _Web-Based Smart Aquaculture: Comparative Analysis of Mamdani, Sugeno, and Tsukamoto Fuzzy Inference Systems for Shrimp Pond Water Quality Assessment_:
 
-1. FIS Mamdani (implikasi min, agregasi max, defuzzifikasi centroid)
-2. FIS Sugeno orde nol (output tiap aturan = titik tengah kelas)
-3. FIS Tsukamoto (fungsi keanggotaan output monoton)
+1. FIS Mamdani (AND = min, implikasi min, agregasi max, defuzzifikasi centroid)
+2. FIS Sugeno orde nol (konsekuen = titik tengah kelas 12,5 / 37,5 / 62,5 / 87,5, rata-rata berbobot)
+3. FIS Tsukamoto (fungsi keanggotaan output monoton, z = μ⁻¹(α), rata-rata berbobot)
 
-Ketiganya memakai MF dan rule base yang sama, dengan output berupa indeks kualitas air 0-100 yang dipotong menjadi 4 kelas.
+Ketiganya memakai MF dan rule base 256 aturan yang sama, dengan output berupa indeks kualitas air 0-100 yang dipotong menjadi 4 kelas (cut point 25 / 50 / 75), disertai derajat keanggotaan dan aturan yang aktif.
 
 Pembanding:
 
-4. FIS versi paper (MF Gambar 2-5 dan 68 aturan Tabel 2)
+4. FIS versi paper (MF Gambar 2-5 dan 68 aturan Tabel 2), dengan sisi output yang sama supaya perbedaan hanya berasal dari MF dan rule base
 5. Crisp standard rule (ambang batas tanpa fuzzy)
-6. Decision Tree (baseline)
-7. Logistic Regression (baseline)
 
-Algoritma optimasi yang dibandingkan: Genetic Algorithm (GA), Differential Evolution (DE), Particle Swarm Optimization (PSO), dan Random Search sebagai batas bawah.
+Tidak dipakai: optimasi evolusioner (GA, DE, PSO) dan data sintetis. Decision Tree dan Logistic Regression hanya ditambahkan jika label pakar independen berhasil diperoleh, karena jika dilatih pada label standar keduanya hanya meniru ambang batas.
 
 ### 4.2 Desain Sistem (for Flowchart)
 
 ```text
-Data kualitas air (DO, pH, suhu, salinitas)
-    -> Quality control (plausibilitas, sensor macet, dropout salinitas)
-    -> Imputasi dropout (interpolasi linear)
-    -> Pelabelan (label standar dan label panel pakar)
-    -> Split data berdasarkan waktu (train : test = [70 : 30])
-    -> Fuzzifikasi (MF dua sisi, partisi Ruspini)
-    -> Rule base lengkap (256 aturan) + cek kelengkapan, konsistensi, monotonisitas
-    -> Inferensi (Mamdani, Sugeno, Tsukamoto) -> indeks 0-100 -> kelas
-    -> Optimasi (Tahap 1: ambang batas, Tahap 2: lebar transisi dan cut point) dengan GA / DE / PSO
-    -> Evaluasi pada data test
+Data asli (994 record: timestamp, DO, pH, suhu, salinitas)
+    -> Load & seleksi atribut (desimal koma, buang kolom kosong, UTC -> WIB, ID sesi)
+    -> Quality control (plausibilitas, sensor macet, salinitas 0 -> tidak terukur)
+    -> Pelabelan standar (ambang Section 2.3 yang diperbaiki, worst-case)
+    -> 1. Fuzzifikasi (MF dua sisi, partisi Ruspini, μ = 0,5 tepat di ambang)
+    -> 2. Evaluasi aturan (256 aturan worst-case, AND = min -> kekuatan α tiap aturan)
+    -> 3. Implikasi (Mamdani: potong himpunan output di α | Sugeno: konstanta | Tsukamoto: z = μ⁻¹(α))
+    -> 4. Agregasi (Mamdani: max | Sugeno & Tsukamoto: kumpulan pasangan (α, z))
+    -> 5. Defuzzifikasi (Mamdani: centroid | Sugeno & Tsukamoto: Σ α·z / Σ α)
+    -> 6. Klasifikasi (indeks 0-100 -> cut point 25/50/75 -> kelas + derajat keanggotaan + aturan aktif)
+    -> Evaluasi (coverage, kasus kewajaran, metrik per kelas, McNemar, CI bootstrap per sesi, noise sensor)
     -> Perbandingan metode, export model (JSON) untuk dashboard, kesimpulan
 ```
 
@@ -95,58 +101,54 @@ Data kualitas air (DO, pH, suhu, salinitas)
 
 ### 4.3 Skenario Uji Coba
 
-| Skenario | Deskripsi                                                                                          |
-| -------- | -------------------------------------------------------------------------------------------------- |
-| 1        | Reproduksi FIS versi paper (MF Gambar 2-5, 68 aturan Tabel 2) dan uji kasus kewajaran              |
-| 2        | FIS yang diperbaiki tanpa tuning, dievaluasi terhadap label standar dan label panel pakar          |
-| 3        | Tuning terhadap label standar (untuk membuktikan evaluasi sirkular)                                |
-| 4        | Tahap 1: tuning 21 ambang batas, perbandingan GA / DE / PSO / Random Search (budget 2.500, 5 seed) |
-| 5        | Tahap 2: tuning lebar transisi dan cut point untuk masing-masing metode                            |
-| 6        | Perbandingan dengan crisp rule, Decision Tree, dan Logistic Regression                             |
-| 7        | Uji ketahanan terhadap noise sensor (20 kali perturbasi per data)                                  |
+| Skenario | Deskripsi                                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1        | Audit dan reproduksi FIS versi paper: pemeriksaan rule base, kasus kewajaran, reproduksi Tabel 4, coverage pada data asli     |
+| 2        | Audit data dan quality control: kecocokan data dengan deskripsi paper, perbandingan interpolasi ala paper dengan QC kami      |
+| 3        | FIS yang diperbaiki (Mamdani, Sugeno, Tsukamoto) dan pemeriksaan otomatis rule base                                           |
+| 4        | Evaluasi dan perbandingan: FIS diperbaiki vs FIS paper vs crisp rule, antarmetode, uji McNemar, CI                            |
+| 5        | Ketahanan terhadap noise sensor dan sensitivitas desain (lebar transisi, cut point, defuzzifikasi vs kelas dengan α terbesar) |
 
 ### 4.4 Metrik Evaluasi
 
-- Macro precision, macro recall, macro F1, dan akurasi
 - Coverage (persentase input yang menghasilkan output)
+- Kesesuaian dengan label standar: akurasi, precision, recall, dan F1 per kelas dan macro (untuk kelas yang ada di data)
 - Confusion matrix
-- Uji McNemar (perbandingan berpasangan antar metode)
-- 95% confidence interval dengan block bootstrap per kolam-hari
-- Fleiss' κ (kesepakatan antar pakar)
-- Ketahanan terhadap noise: class flip rate, rata-rata |Δ indeks|, dan persentase lonjakan ≥ 20 poin
-- Pemeriksaan rule base: kombinasi yang tercakup, pelanggaran monotonisitas, dan kasus kewajaran (sanity cases)
+- Kesepakatan antarmetode (persentase record dengan kelas sama) dan uji McNemar
+- 95% confidence interval dengan block bootstrap per sesi
+- Ketahanan terhadap noise: class flip rate, rata-rata |Δ indeks|, dan persentase lonjakan indeks ≥ 20 poin
+- Pemeriksaan rule base: kombinasi yang tercakup, pelanggaran monotonisitas, persentase titik grid tanpa output, dan kasus kewajaran (sanity cases)
 
-## 5. Hasil Uji Coba Awal (Data Sintetis)
+## 5. Hasil Uji Coba Awal (Data Asli)
 
-| Pemeriksaan                    | Paper (as published) | Re-implementasi |
-| ------------------------------ | -------------------- | --------------- |
-| Kombinasi aturan yang tercakup | 68/256               | 256/256         |
-| Pelanggaran monotonisitas      | 4                    | 0               |
-| Titik grid tanpa output        | 56,5%                | 0%              |
-| Kasus kewajaran yang lolos     | 1/7                  | 7/7             |
+Angka di bawah berasal dari skrip pengecekan awal yang belum masuk repo. Setiap angka harus direproduksi oleh notebook skenario terkait.
 
-| Sistem (data test, label panel pakar)   | Macro F1 | 95% CI         |
-| --------------------------------------- | -------- | -------------- |
-| FIS versi paper - Mamdani               | 0,282    | [0,264; 0,297] |
-| Crisp standard rule                     | 0,699    | [0,669; 0,722] |
-| FIS diperbaiki tanpa tuning - Mamdani   | 0,670    | [0,639; 0,694] |
-| FIS diperbaiki tanpa tuning - Sugeno    | 0,693    | [0,666; 0,716] |
-| FIS diperbaiki tanpa tuning - Tsukamoto | 0,611    | [0,586; 0,636] |
-| FIS tuned - Mamdani                     | 0,908    | [0,894; 0,922] |
-| FIS tuned - Sugeno                      | 0,904    | [0,888; 0,920] |
-| FIS tuned - Tsukamoto                   | 0,906    | [0,891; 0,922] |
-| Decision Tree                           | 0,900    | [0,883; 0,916] |
-| Logistic Regression                     | 0,872    | [0,852; 0,891] |
+| Pemeriksaan                                                       | FIS paper | FIS diperbaiki |
+| ----------------------------------------------------------------- | --------- | -------------- |
+| Kombinasi aturan yang tercakup                                    | 68/256    | 256/256        |
+| Pelanggaran monotonisitas                                         | 4         | 0              |
+| Titik grid tanpa output (21 titik per variabel, 194.481 titik)    | 47,6%     | 0%             |
+| Kasus kewajaran yang lolos (7 kasus)                              | 2/7       | 7/7            |
+| Data asli: record tanpa aturan aktif (semua 994 record, tanpa QC) | 93,0%     | 0%             |
+| Data lolos QC (287): coverage                                     | 18,1%     | 100%           |
 
-- Tuning terhadap label standar menghasilkan F1 = 1,000, artinya model hanya kembali menjadi crisp rule. Optimasi baru bermakna jika ada label independen.
-- Perbandingan optimizer (macro F1 data test, rata-rata 5 seed): GA 0,912, DE 0,907, PSO 0,903, Random Search 0,855. Ketiga algoritma evolusioner hanya berbeda sekitar 1 poin.
-- Ambang batas hasil tuning mendekati batas tersembunyi para pakar simulasi, misalnya batas DO Medium/Good 5,15 mg/L (pakar 5,08) dan batas salinitas Medium/Good 11,8 ppt (pakar 11,5).
-- Setelah tuning, Mamdani, Sugeno, dan Tsukamoto tidak berbeda signifikan (uji McNemar p ≥ 0,76).
-- Catatan: data dan panel pakar masih simulasi, sehingga angka di atas menunjukkan bahwa pipeline bekerja, belum menjadi bukti untuk tambak nyata.
+Grid pemeriksaan: DO 2-10 mg/L, pH 6,5-9,5, suhu 24-34 °C, salinitas 0-35 ppt.
+
+| Sistem (287 record lolos QC)            | Coverage | Kesesuaian dengan label standar | Prediksi                                        |
+| --------------------------------------- | -------- | ------------------------------- | ----------------------------------------------- |
+| FIS versi paper (ketiga metode identik) | 18,1%    | 9,8%                            | 21 Very Bad, 22 Bad, 9 Medium, 235 tanpa output |
+| FIS diperbaiki - Mamdani                | 100%     | 96,9%                           | 141 Very Bad, 146 Bad                           |
+| FIS diperbaiki - Sugeno                 | 100%     | 89,9%                           | 179 Very Bad, 108 Bad                           |
+| FIS diperbaiki - Tsukamoto              | 100%     | 88,9%                           | 118 Very Bad, 169 Bad                           |
+
+- Semua ketidaksesuaian FIS diperbaiki dengan label standar (Mamdani 9, Sugeno 29, Tsukamoto 32 record) terjadi pada record yang salah satu inputnya berada di pita transisi fuzzy. Jika lebar transisi dibuat 0, kesesuaian Mamdani menjadi 100% karena model kembali menjadi crisp rule. Inilah alasan optimasi terhadap label standar tidak dipakai.
+- Kesepakatan antarmetode FIS diperbaiki: Mamdani-Sugeno 86,8%, Mamdani-Tsukamoto 92,0%, Sugeno-Tsukamoto 78,7%. Di paper, Sugeno dan Tsukamoto memberi metrik identik tanpa penjelasan.
+- DO tercatat sebagai bilangan bulat, sehingga 60,6% record lolos QC bernilai tepat 4 atau 5 mg/L, yaitu tepat di ambang (μ = 0,5).
+- Catatan: data asli setelah QC hanya berisi kelas Very Bad dan Bad dari 6 sesi, sehingga angka di atas belum menjadi bukti performa untuk kelas Medium dan Good.
 
 # Source
 
-- Dataset : Data sintetis dari simulator tambak (dibuat dalam notebook project). Data asli paper (994 record, tambak Keputih, Surabaya) tidak tersedia secara publik.
+- Dataset : Data sensor kualitas air tambak udang program Pengmas 2024 (994 record), `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv`. Asal dan periode data perlu dikonfirmasi karena berbeda dengan deskripsi paper.
 
 - Paper :
 
