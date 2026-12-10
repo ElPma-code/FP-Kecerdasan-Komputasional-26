@@ -77,15 +77,19 @@ def class_from_thresholds(X: pd.DataFrame | np.ndarray) -> np.ndarray:
     """D3: kelas standar per record = kelas TERBURUK dari 4 parameter.
 
     Duplikat sengaja dari ``data_qc.label_standard`` (milik S2/Toriq) supaya S5 bisa
-    menguji sistem crisp secara mandiri. Sumber resmi tetap modul S2 — kalau berbeda,
-    modul S2 yang dipakai dan file ini dilaporkan sebagai bug.
+    menguji sistem crisp secara mandiri. Batas wilayah Good inklusif di kedua ujung,
+    mengikuti ``data_qc.classify_param``.
     """
     Xa = _as_array(X)
     worst = np.full(len(Xa), 0, dtype=int)  # 0 = Good ... 3 = Very Bad
     order = {c: i for i, c in enumerate(CL)}  # 0 VB .. 3 Good
     for j, f in enumerate(FEAT):
         edges = np.array(THRESH[f], dtype=float)
-        region = np.searchsorted(edges, Xa[:, j], side="right")  # 0..len(edges)
+        good_region = _REGION[f].index("Good")
+        region = np.zeros(len(Xa), dtype=int)
+        for i, edge in enumerate(edges):
+            matches = Xa[:, j] >= edge if i < good_region else Xa[:, j] > edge
+            region += matches
         cls = np.array([_REGION[f][r] for r in region], dtype=object)
         rank = np.array([3 - order[c] for c in cls], dtype=int)  # VB=3 .. Good=0
         worst = np.maximum(worst, rank)
