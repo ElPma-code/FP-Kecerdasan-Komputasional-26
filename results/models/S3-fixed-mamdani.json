@@ -1,0 +1,1987 @@
+{
+  "format": "fis-json/1",
+  "experiment_id": "S3-fixed-mamdani",
+  "system": "fixed_fis",
+  "method": "mamdani",
+  "classes": [
+    "Very Bad",
+    "Bad",
+    "Medium",
+    "Good"
+  ],
+  "features": [
+    "do",
+    "ph",
+    "temp",
+    "sal"
+  ],
+  "mult": 3.0,
+  "sensor_accuracy": {
+    "do": 0.3,
+    "ph": 0.1,
+    "temp": 0.5,
+    "sal": 1.0
+  },
+  "inputs": {
+    "do": {
+      "thresholds": [
+        2.5,
+        4.0,
+        5.0
+      ],
+      "regions": [
+        "Very Bad",
+        "Bad",
+        "Medium",
+        "Good"
+      ],
+      "widths": [
+        0.8999999999999999,
+        0.8999999999999999,
+        0.8999999999999999
+      ]
+    },
+    "ph": {
+      "thresholds": [
+        7.0,
+        7.2,
+        7.5,
+        8.5,
+        8.8,
+        9.5
+      ],
+      "regions": [
+        "Very Bad",
+        "Bad",
+        "Medium",
+        "Good",
+        "Medium",
+        "Bad",
+        "Very Bad"
+      ],
+      "widths": [
+        0.20000000000000018,
+        0.20000000000000018,
+        0.2999999999999998,
+        0.30000000000000004,
+        0.30000000000000004,
+        0.30000000000000004
+      ]
+    },
+    "temp": {
+      "thresholds": [
+        24.0,
+        26.0,
+        28.0,
+        32.0,
+        33.0,
+        35.0
+      ],
+      "regions": [
+        "Very Bad",
+        "Bad",
+        "Medium",
+        "Good",
+        "Medium",
+        "Bad",
+        "Very Bad"
+      ],
+      "widths": [
+        1.5,
+        1.5,
+        1.5,
+        1.0,
+        1.0,
+        1.5
+      ]
+    },
+    "sal": {
+      "thresholds": [
+        5.0,
+        10.0,
+        15.0,
+        30.0,
+        35.0,
+        40.0
+      ],
+      "regions": [
+        "Very Bad",
+        "Bad",
+        "Medium",
+        "Good",
+        "Medium",
+        "Bad",
+        "Very Bad"
+      ],
+      "widths": [
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ]
+    }
+  },
+  "membership": "Pita transisi linear selebar w berpusat di tiap ambang t (mu = 0,5 di t); wilayah j di antara ambang j-1 dan j; mu label = jumlah mu wilayahnya (D4).",
+  "and": "min",
+  "rules": [
+    [
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Very Bad",
+      "Good",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Medium",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Medium",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Good",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Bad",
+      "Good",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Medium",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Medium",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Good",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Medium",
+      "Good",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Medium",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Medium",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Good",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Bad",
+      "Good",
+      "Good",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Medium",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Medium",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Good",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Bad",
+      "Good",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Medium",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Medium",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Good",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Medium",
+      "Good",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Medium",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Medium",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Good",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Medium",
+      "Good",
+      "Good",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Good",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Good",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Very Bad",
+      "Good",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Medium",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Medium",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Good",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Bad",
+      "Good",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Medium",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Medium",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Good",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Medium",
+      "Good",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Good",
+      "Very Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Very Bad",
+      "Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Very Bad",
+      "Medium",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Very Bad",
+      "Good",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Bad",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Bad",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Bad",
+      "Medium",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Bad",
+      "Good",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Medium",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Medium",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Medium",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Good",
+      "Medium",
+      "Good",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Good",
+      "Good",
+      "Very Bad",
+      "Very Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Good",
+      "Bad",
+      "Bad"
+    ],
+    [
+      "Good",
+      "Good",
+      "Good",
+      "Medium",
+      "Medium"
+    ],
+    [
+      "Good",
+      "Good",
+      "Good",
+      "Good",
+      "Good"
+    ]
+  ],
+  "output": {
+    "universe": [
+      0.0,
+      100.0,
+      0.5
+    ],
+    "mamdani_sets": {
+      "Very Bad": [
+        0.0,
+        0.0,
+        20.0,
+        30.0
+      ],
+      "Bad": [
+        20.0,
+        30.0,
+        45.0,
+        55.0
+      ],
+      "Medium": [
+        45.0,
+        55.0,
+        70.0,
+        80.0
+      ],
+      "Good": [
+        70.0,
+        80.0,
+        100.0,
+        100.0
+      ]
+    },
+    "implication": "min",
+    "aggregation": "max",
+    "defuzzification": "centroid",
+    "sugeno_z": {
+      "Very Bad": 12.5,
+      "Bad": 37.5,
+      "Medium": 62.5,
+      "Good": 87.5
+    },
+    "tsukamoto_z": {
+      "Very Bad": {
+        "a": 25.0,
+        "b": -12.5
+      },
+      "Bad": {
+        "a": 50.0,
+        "b": -12.5
+      },
+      "Medium": {
+        "a": 50.0,
+        "b": 12.5
+      },
+      "Good": {
+        "a": 75.0,
+        "b": 12.5
+      }
+    },
+    "cuts": [
+      25.0,
+      50.0,
+      75.0
+    ]
+  }
+}
