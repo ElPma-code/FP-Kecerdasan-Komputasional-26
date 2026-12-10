@@ -213,6 +213,16 @@ def test_save_results_rejects_bad_rows(tmp_path):
         E.save_results([{'scenario': 'S3', 'experiment_id': 'x'}], 'S4', path=out)
 
 
+def test_result_row_accepts_lombok_data():
+    y, p, s = dummy()
+    r = E.result_row(y, p, s, scenario='S4', experiment_id='S4-fixed-mamdani-lombok_qc', system='fixed_fis',
+                     method='mamdani', data='lombok_qc', owner='Gabby')
+    assert r['data'] == 'lombok_qc' and r['ci_low'] <= r['accuracy'] <= r['ci_high']
+    with pytest.raises(ValueError):                  # salah ketik nama data tetap ditolak
+        E.result_row(y, p, s, scenario='S4', experiment_id='x', system='fixed_fis',
+                     method='mamdani', data='lombok', owner='Gabby')
+
+
 def test_result_row_validates_values():
     with pytest.raises(ValueError):
         E.result_row(['Bad'], ['Bad'], scenario='S4', experiment_id='x', system='fixed',

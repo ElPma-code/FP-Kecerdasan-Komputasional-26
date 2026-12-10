@@ -21,6 +21,9 @@ Pemakaian dari notebook (folder notebooks/):
                        system='fixed_fis', method='mamdani', data='real_qc', owner='Gabby')]
     save_results(rows, 'S4')                     # -> results/results_s4.csv
 
+Data eksternal Lombok (data='lombok_qc'): pakai data_qc.build_lombok_qc(); kolom session berisi ID kolam,
+jadi session_bootstrap_ci() menjadi block bootstrap per kolam (hanya 4 kolam -> laporkan juga per_session()).
+
 Prediksi boleh berupa teks (CL / 'NoOutput') atau indeks dari fis_fixed.infer() (0..3, -1 = NoOutput).
 Semua metrik berskala 0-1 (bukan persen). NoOutput selalu dihitung salah; coverage dilaporkan terpisah.
 """
@@ -41,7 +44,8 @@ RESULT_COLS = ['scenario', 'experiment_id', 'system', 'method', 'data', 'n', 'co
                'ci_low', 'ci_high', 'flip_rate', 'mean_abs_delta_index', 'owner', 'notes']   # D11
 SYSTEMS = ('paper_fis', 'fixed_fis', 'crisp')
 METHODS = ('mamdani', 'sugeno', 'tsukamoto', '-')
-DATA = ('real_qc', 'real_raw', 'grid', 'ideal_box', 'sanity', 'noise')
+DATA = ('real_qc', 'real_raw', 'grid', 'ideal_box', 'sanity', 'noise',
+        'lombok_qc')                            # lombok_qc: data eksternal (data_qc.build_lombok_qc)
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / 'results'
