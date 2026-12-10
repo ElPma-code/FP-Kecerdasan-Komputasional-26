@@ -13,7 +13,7 @@ RAW = ROOT / D.EXT_PATH
 pytestmark = pytest.mark.skipif(not RAW.exists(), reason='data Lombok belum ada di data/raw')
 
 
-@pytest.mark.parametrize('ph', ['morning', 'afternoon'])
+@pytest.mark.parametrize('ph', ['mean', 'morning', 'afternoon'])
 def test_struktur(ph):
     df = D.build_lombok_qc(RAW, ph)
     assert list(df.columns) == D.EXT_COLS
@@ -26,6 +26,13 @@ def test_struktur(ph):
 def test_qc_dan_label_pagi():
     df = D.build_lombok_qc(RAW, 'morning')
     assert (df['qc_flag'] == 'ok').all()
+    assert df['label_std'].value_counts().to_dict() == {'Bad': 47, 'Medium': 17}
+
+
+def test_ph_rata_rata_default():
+    df = D.build_lombok_qc(RAW)
+    pagi, sore = D.load_lombok(RAW, 'morning')['ph'], D.load_lombok(RAW, 'afternoon')['ph']
+    assert (df['ph'] - (pagi + sore) / 2).abs().max() < 1e-9
     assert df['label_std'].value_counts().to_dict() == {'Bad': 47, 'Medium': 17}
 
 

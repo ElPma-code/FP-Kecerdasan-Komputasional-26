@@ -33,6 +33,7 @@ EXT_PATH = 'data/raw/Zenodo 24384619 Lombok vannamei_water_quality.csv'
 EXT_OUT_PATH = 'data/processed/lombok_qc.csv'
 EXT_COLS = ['row_id', 'pond', 'week', 'session', 'do', 'ph', 'temp', 'sal', 'qc_flag', 'label_std']
 EXT_PH_COLS = {'morning': 'Morning Water pH', 'afternoon': 'Late Afternoon Water pH'}
+EXT_PH_MODES = ['mean', 'morning', 'afternoon']   # mean = rata-rata pH pagi dan sore (default)
 
 SESSION_GAP_H = 2          # jeda > 2 jam = sesi baru
 
@@ -184,21 +185,24 @@ def build_real_qc(path=RAW_PATH):
     return df[D1_COLS]
 
 
-def load_lombok(path=EXT_PATH, ph='morning'):
+def load_lombok(path=EXT_PATH, ph='mean'):
     """Data Lombok -> kolom baku. Satu baris = satu kolam per minggu budidaya.
 
     File punya pH pagi (07:30-08:00) dan sore (17:00-18:00), tetapi DO dan suhu hanya diukur
-    sekali per minggu, jadi pilih satu pH saja; jangan pecah jadi dua record.
+    sekali per minggu, jadi dipakai satu nilai pH per record; jangan pecah jadi dua record.
+    ph='mean' (default): rata-rata pH pagi dan sore sebagai pH harian representatif.
+    ph='morning' / 'afternoon': salah satu pengukuran saja.
     session = kolam, supaya block bootstrap per sesi di evaluate.py menjadi bootstrap per kolam.
     """
-    if ph not in EXT_PH_COLS:
-        raise ValueError(f"ph harus salah satu dari {list(EXT_PH_COLS)}")
+    if ph not in EXT_PH_MODES:
+        raise ValueError(f"ph harus salah satu dari {EXT_PH_MODES}")
     raw = pd.read_csv(path, encoding='utf-8-sig')
     df = pd.DataFrame({
         'pond': raw['Pond Unit'],
         'week': raw['Week of Shrimp Culture'],
         'do': raw['Dissolved Oxygen (mg/L)'],
-        'ph': raw[EXT_PH_COLS[ph]],
+        'ph': (raw[list(EXT_PH_COLS.values())].mean(axis=1) if ph == 'mean'
+               else raw[EXT_PH_COLS[ph]]),
         'temp': raw['Temperature (0C)'],
         'sal': raw['Salinity (ppt)'],
     }).sort_values(['pond', 'week']).reset_index(drop=True)
@@ -207,7 +211,7 @@ def load_lombok(path=EXT_PATH, ph='morning'):
     return df[['row_id', 'pond', 'week', 'session'] + FEAT]
 
 
-def build_lombok_qc(path=EXT_PATH, ph='morning'):
+def build_lombok_qc(path=EXT_PATH, ph='mean'):
     """QC D2 yang relevan untuk data mingguan manual: hanya plausibilitas dan nilai kosong.
 
     Cek sensor macet dan imputasi salinitas tidak dipakai: datanya bukan deret sensor per menit
