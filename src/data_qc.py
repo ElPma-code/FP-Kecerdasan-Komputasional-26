@@ -8,6 +8,8 @@ Fungsi publik:
     label_upper_bound(df)      -> Series label worst-case 3 parameter (tanpa salinitas), bahan T2
     paper_style_preprocess(df) -> preprocessing ala paper (interpolasi semua salinitas 0, tanpa QC)
     build_real_qc(path)        -> DataFrame final dengan kolom D1
+    load_lombok(path, ph)      -> data eksternal Lombok (Zenodo 24384619), kolom baku
+    build_lombok_qc(path, ph)  -> data Lombok + qc_flag + label_std (kolom EXT_COLS)
 
 Definisi baku mengikuti Source/roadmap/Roadmap.md §8 (D1, D2, D3). Jangan ubah angka
 tanpa kesepakatan grup.
@@ -23,6 +25,15 @@ RAW_PATH = 'data/raw/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv'
 OUT_PATH = 'data/processed/real_qc.csv'
 D1_COLS = ['row_id', 'timestamp', 'session', 'do', 'ph', 'temp', 'sal', 'sal_raw', 'qc_flag', 'label_std']
 QC_FLAGS = ['ok', 'imputed', 'sal_missing', 'rejected_implausible', 'rejected_stuck']
+
+# Data eksternal (validasi): 4 tambak vannamei intensif, Lombok Utara, Jun-Okt 2025, sampling mingguan.
+# Wahyu dkk. (2026), "Data and R code for: Genus-level Chlorophyta succession in intensive
+# Penaeus vannamei ponds", Zenodo, doi:10.5281/zenodo.24384619, lisensi data CC BY 4.0.
+EXT_PATH = 'data/raw/Zenodo 24384619 Lombok vannamei_water_quality.csv'
+EXT_OUT_PATH = 'data/processed/lombok_qc.csv'
+EXT_COLS = ['row_id', 'pond', 'week', 'session', 'do', 'ph', 'temp', 'sal', 'qc_flag', 'label_std']
+EXT_PH_COLS = {'morning': 'Morning Water pH', 'afternoon': 'Late Afternoon Water pH'}
+EXT_PH_MODES = ['mean', 'morning', 'afternoon']   # mean = rata-rata pH pagi dan sore (default)
 
 SESSION_GAP_H = 2          # jeda > 2 jam = sesi baru
 
@@ -172,6 +183,50 @@ def build_real_qc(path=RAW_PATH):
     usable = df['qc_flag'].isin(['ok', 'imputed'])
     df['label_std'] = label_standard(df).where(usable)
     return df[D1_COLS]
+
+
+def load_lombok(path=EXT_PATH, ph='mean'):
+    """Data Lombok -> kolom baku. Satu baris = satu kolam per minggu budidaya.
+
+    File punya pH pagi (07:30-08:00) dan sore (17:00-18:00), tetapi DO dan suhu hanya diukur
+    sekali per minggu, jadi dipakai satu nilai pH per record; jangan pecah jadi dua record.
+    ph='mean' (default): rata-rata pH pagi dan sore sebagai pH harian representatif.
+    ph='morning' / 'afternoon': salah satu pengukuran saja.
+    session = kolam, supaya block bootstrap per sesi di evaluate.py menjadi bootstrap per kolam.
+    """
+    if ph not in EXT_PH_MODES:
+        raise ValueError(f"ph harus salah satu dari {EXT_PH_MODES}")
+    raw = pd.read_csv(path, encoding='utf-8-sig')
+    df = pd.DataFrame({
+        'pond': raw['Pond Unit'],
+        'week': raw['Week of Shrimp Culture'],
+        'do': raw['Dissolved Oxygen (mg/L)'],
+        'ph': (raw[list(EXT_PH_COLS.values())].mean(axis=1) if ph == 'mean'
+               else raw[EXT_PH_COLS[ph]]),
+        'temp': raw['Temperature (0C)'],
+        'sal': raw['Salinity (ppt)'],
+    }).sort_values(['pond', 'week']).reset_index(drop=True)
+    df['session'] = df['pond']
+    df.insert(0, 'row_id', np.arange(len(df)))
+    return df[['row_id', 'pond', 'week', 'session'] + FEAT]
+
+
+def build_lombok_qc(path=EXT_PATH, ph='mean'):
+    """QC D2 yang relevan untuk data mingguan manual: hanya plausibilitas dan nilai kosong.
+
+    Cek sensor macet dan imputasi salinitas tidak dipakai: datanya bukan deret sensor per menit
+    dan salinitas diukur dengan YSI (tidak ada salinitas 0). Ambang D3 tidak diubah.
+    """
+    df = load_lombok(path, ph)
+    bad = pd.Series(False, index=df.index)
+    for v, (lo, hi) in PLAUSIBLE.items():
+        bad |= (df[v] < lo) | (df[v] > hi)
+    flag = pd.Series('ok', index=df.index, dtype=object)
+    flag[df['sal'].isna() | (df['sal'] == 0)] = 'sal_missing'
+    flag[bad] = 'rejected_implausible'
+    df['qc_flag'] = flag
+    df['label_std'] = label_standard(df).where(flag == 'ok')
+    return df[EXT_COLS]
 
 
 def save_real_qc(df, path=OUT_PATH):

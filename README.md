@@ -12,6 +12,7 @@
 5. Kadek Nathania Gavrila Astika - 5054251050
 
 - **Dataset** : Data sensor kualitas air tambak udang dari program pengabdian masyarakat (Pengmas) 2024, file `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv`. Berisi 994 record dengan 4 parameter (DO, pH, suhu, salinitas) dan timestamp. Jumlah record sama dengan dataset paper (994), tetapi periode di file adalah 9 Mei sampai 7 Desember 2024, sedangkan paper menulis Desember 2024 sampai April 2025, sehingga asal data perlu dikonfirmasi ke pemberi data. Project ini hanya memakai data asli ini, tanpa data sintetis.
+- **Dataset eksternal (validasi)** : Data kualitas air 4 tambak udang vannamei intensif di Lombok Utara, Juni sampai Oktober 2025 (64 record, sampling mingguan, DO, pH, suhu, salinitas), file `data/raw/Zenodo 24384619 Lombok vannamei_water_quality.csv`. Sumber: Wahyu dkk. (2026), Zenodo, [https://zenodo.org/records/24384619](https://zenodo.org/records/24384619) (doi:10.5281/zenodo.24384619), lisensi CC BY 4.0.
 
 ## 2. Latar Belakang Singkat
 
@@ -59,7 +60,35 @@ Yang dipertahankan dari paper: 4 input dan 4 kelas yang sama, ambang pakar (Sect
 | Medium   | 0                  | 0              |
 | Good     | 0                  | 0              |
 
-Data asli tidak memuat kelas Medium dan Good menurut standar paper sendiri. Kelas Medium dan Good diuji lewat kasus kewajaran dan grid pemeriksaan model (bukan dataset).
+Data asli tidak memuat kelas Medium dan Good menurut standar paper sendiri. Kelas Medium dan Good diuji lewat kasus kewajaran dan grid pemeriksaan model (bukan dataset). Kelas Medium juga muncul di dataset eksternal (Bagian 3.1).
+
+### 3.1 Dataset Eksternal (Validasi)
+
+Menanggapi masukan bahwa data lolos QC sedikit, ditambahkan satu dataset publik sebagai validasi eksternal. Pencarian di Kaggle, Mendeley Data, Zenodo, Data in Brief, dan GitHub hanya menemukan satu dataset tambak udang asli (bukan sintetis) yang memuat keempat parameter.
+
+- **Sumber** : Wahyu, D. A. S. Utami, M. D. Suwarsini, H. Albasri, M. H. Abualreesh, S. Triharyuni (2026). _Data and R code for: Genus-level Chlorophyta succession in intensive Penaeus vannamei ponds_. Zenodo. [https://zenodo.org/records/24384619](https://zenodo.org/records/24384619), doi:10.5281/zenodo.24384619. Lisensi data CC BY 4.0.
+- **File** : `data/raw/Zenodo 24384619 Lombok vannamei_water_quality.csv` (dipakai kolom suhu, salinitas, DO, pH pagi, dan pH sore). Hasil QC: `data/processed/lombok_qc.csv`, dibuat dengan `build_lombok_qc()` di `src/data_qc.py`.
+- **Struktur data** : 4 tambak vannamei intensif komersial di Lombok Utara (A11-A14), Juni sampai Oktober 2025, sampling mingguan (16 minggu per kolam), 64 record. Suhu, salinitas, dan DO diukur in situ dengan YSI ProDSS.
+- **pH** : file memuat pH pagi (07:30-08:00) dan sore (17:00-18:00), sedangkan DO dan suhu hanya diukur sekali per minggu. Dipakai rata-rata pH pagi dan sore sebagai pH harian representatif; pH pagi dan sore saja dipakai sebagai uji sensitivitas. Record tidak dipecah menjadi dua.
+- **Quality control** : hanya cek plausibilitas (aturan 1 di atas). Cek sensor macet dan imputasi salinitas tidak dipakai karena data bukan deret sensor per menit dan tidak ada salinitas 0. Hasil: 64/64 record lolos QC.
+- **Session** : diisi ID kolam, sehingga confidence interval dihitung dengan block bootstrap per kolam.
+- **Ambang D3 tidak diubah.**
+
+| Variabel         | Satuan | Rentang di data Lombok    | Rentang "Good" (standar) |
+| ---------------- | ------ | ------------------------- | ------------------------ |
+| Oksigen terlarut | mg/L   | 3,29 - 4,82               | ≥ 5                      |
+| pH (rata-rata)   | -      | 7,4 - 8,8                 | 7,5 - 8,5                |
+| Suhu             | °C     | 27,8 - 31,8               | 28 - 32                  |
+| Salinitas        | ppt    | 33 - 38                   | 15 - 30                  |
+
+| Kelas    | pH rata-rata (default) | pH pagi | pH sore |
+| -------- | ---------------------- | ------- | ------- |
+| Very Bad | 0                      | 0       | 0       |
+| Bad      | 47 (73,4%)             | 47      | 50      |
+| Medium   | 17 (26,6%)             | 17      | 14      |
+| Good     | 0                      | 0       | 0       |
+
+Catatan: dataset ini menambah variasi kelas (Medium), bukan volume. Kelas Good tetap kosong karena DO selalu < 5 mg/L dan salinitas > 30 ppt. Salinitas 33-38 ppt membuat sebagian besar record berlabel Bad, padahal tambak ini adalah tambak komersial berbasis air laut yang berproduksi; hal ini menjadi bahan pembahasan tentang ketatnya ambang salinitas paper.
 
 ## 4. Rencana Metode
 
@@ -149,6 +178,7 @@ Grid pemeriksaan: DO 2-10 mg/L, pH 6,5-9,5, suhu 24-34 °C, salinitas 0-35 ppt.
 # Source
 
 - Dataset : Data sensor kualitas air tambak udang program Pengmas 2024 (994 record), `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv`. Asal dan periode data perlu dikonfirmasi karena berbeda dengan deskripsi paper.
+- Dataset eksternal (validasi) : Data kualitas air 4 tambak vannamei intensif, Lombok Utara, Juni-Oktober 2025 (64 record), Wahyu dkk. (2026), Zenodo, [https://zenodo.org/records/24384619](https://zenodo.org/records/24384619), doi:10.5281/zenodo.24384619, CC BY 4.0.
 
 - Paper :
 

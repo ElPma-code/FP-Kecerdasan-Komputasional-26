@@ -1,120 +1,46 @@
-# Analisis Repo — Sudut Pandang S5 (Aira)
+# S5 — Ketahanan Noise dan Sensitivitas Desain
 
-Status: `src/` kosong, seluruh artefak kontrak 0/8. Branch kerja **`S5`** identik dengan `main`
-(belum ada satu baris kerjaan). Acuan kerja = `Source/roadmap/Roadmap.md` (65.387 char, §8 D1–D13,
-§9 S1–S5, §10 metrik, §11 visualisasi).
+## Status
 
-## 1. Keadaan Git
+Eksperimen S5 sudah dijalankan dari awal sampai akhir pada data QC resmi. Notebook S5 berhasil dieksekusi semua sel; tabel hasil memuat 78 baris dan ketiga grafik wajib sudah dibuat.
 
-| Item | Nilai |
-|---|---|
-| Branch aktif | `S5` |
-| HEAD | `48d6da9 New Update` |
-| `git diff main..S5` | **kosong** (branch S5 = main) |
-| `S5...origin/S5` | ahead 0 / behind 0 |
-| Remote | `github.com/ElPma-code/Kecerdasan-Komputasional-FP-2026` |
-| File ter-track | `.DS_Store`, `README.md`, `Source/document.pdf`, `Source/FP KK SEM 3_…pdf`, `Source/roadmap/Roadmap.md`, `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv`, `notebook.ipynb` (0 B) |
-| Untracked | `reports/` (dokumen analisis ini + `analisis_repo_awal.md`) |
-| `.gitignore` | **tidak ada** → `.DS_Store` & `notebook.ipynb` 0 B masih ikut ter-commit |
+## Rancangan eksperimen
 
-Selisih dari §2/§13 roadmap: (a) data mentah masih di `data/`, belum `data/raw/`; (b) nama branch
-`S5` ≠ pola `nama/skenario` (§13); (c) `notebook.ipynb` 0 B yang katanya "dihapus" masih ada.
+- Data: 287 record lolos QC dari 6 sesi.
+- Noise: 20 perturbasi per record, seed 42; Gaussian dengan skala akurasi sensor dan varian DO uniform ±0,5.
+- Sistem: crisp, 3 metode FIS paper, dan 3 metode FIS yang diperbaiki.
+- Metrik: flip rate kelas, rata-rata |Δ indeks|, persentase lonjakan ≥20 poin, coverage, serta CI bootstrap per sesi.
+- Sensitivitas: lebar transisi `mult` = 0/0,5/1/2/3; lima kombinasi pergeseran cut point; dua alternatif sisi output; defuzzify-threshold vs class_argmax pada data QC dan grid 194.481 titik.
 
-## 2. Inventaris Artefak vs Roadmap
+## Hasil utama — noise Gaussian
 
-| Artefak yang dijanjikan roadmap | Ada? |
-|---|---|
-| `data/raw/…csv` | tidak (file di `data/`) |
-| `data/processed/real_qc.csv` (D1) | **tidak** — milik S2/Toriq |
-| `src/data_qc.py`, `fis_paper.py`, `fis_fixed.py`, `evaluate.py`, `robustness.py` | **0 dari 5** |
-| `notebooks/S1…S5.ipynb` | 0 |
-| `results/results_s1…s5.csv` | 0 (folder `results/*` kosong) |
-| `results/preds/`, `results/models/`, `results/figures/` | kosong |
-| `requirements.txt` | tidak ada |
+| Sistem | Flip rate | Mean |Δ indeks| | Coverage |
+|---|---:|---:|---:|
+| Crisp | 15,10% | 3,78 | 100% |
+| FIS diperbaiki — Mamdani | 14,72% | 3,48 | 100% |
+| FIS diperbaiki — Sugeno | 12,06% | 3,24 | 100% |
+| FIS diperbaiki — Tsukamoto | 10,54% | 3,86 | 100% |
+| FIS paper — Mamdani | 4,44% | 2,37 | 18,12% |
+| FIS paper — Sugeno | 4,63% | 2,45 | 18,12% |
+| FIS paper — Tsukamoto | 4,93% | 2,64 | 18,12% |
 
-Kesimpulan: repo = **kerangka kosong**, hanya paper + roadmap + CSV mentah.
+Flip rate FIS paper tidak boleh dibaca sebagai bukti ketahanan lebih baik: model hanya menghasilkan output pada 18,12% data QC. Untuk FIS paper, perubahan indeks dihitung hanya pada pasangan prediksi yang menghasilkan output sebelum dan sesudah noise. Coverage dan jumlah pasangan valid ikut dicatat.
 
-## 3. Verifikasi Ulang Fakta Dataset (bukan mengutip roadmap)
+CI 95% dihitung dengan bootstrap per sesi (1.000 resample, seed 42). Contohnya, CI flip rate crisp adalah 2,11–20,42%; lebar interval mencerminkan hanya ada enam sesi pengukuran.
 
-Dihitung langsung dari `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv` (`decimal=','`, ts UTC→WIB):
+## Sensitivitas desain
 
-- 994 record, **19 sesi** (jeda > 2 jam), 18 hari, 9 Mei 2024 21:56 – 7 Des 2024 17:58 WIB.
-- pH 0,782 – 10,617; **153 record pH < 4**. Suhu 16,0 – 34,63 °C. Salinitas 0 – 44,35 ppt; **627 record = 0**. Tanpa NaN.
-- DO hanya {4: 354, 5: 230, 6: 149, 7: 261}.
+- Pada `mult=0`, ketiga FIS yang diperbaiki kembali ke aturan crisp: kesesuaian label 100% dan flip rate sekitar 15,10%. Ini menegaskan bahwa label standar bukan label independen untuk tuning.
+- Pada `mult=3`, flip rate fixed FIS adalah 14,72% (Mamdani), 12,06% (Sugeno), dan 10,54% (Tsukamoto). Mengubah cut point ±5 dapat mengubah urutan metode di keluarga fixed maupun paper.
+- Mengubah asumsi sisi output mengubah hasil: flip rate Sugeno-centroid 12,04%; Tsukamoto dengan arah Bad/Medium dibalik 14,22%, dibandingkan 12,06% dan 10,54% pada konfigurasi baku masing-masing.
+- Persetujuan defuzzify-threshold vs class_argmax pada fixed FIS di data QC: 96,86% (Mamdani), 89,90% (Sugeno), dan 88,85% (Tsukamoto). Pada grid, persetujuannya 89,60%, 94,45%, dan 84,65%. FIS paper dibandingkan hanya pada area yang keduanya menghasilkan output; jumlah titik valid dan coverage dilaporkan.
 
-→ **Semua angka §3 roadmap cocok persis.** Roadmap §3 layak dipercaya sebagai fakta.
+## Interpretasi dan batasan
 
-## 4. Uji Keterlaksanaan D2 (QC) — lembar sementara, tidak ditulis ke `src/`
+Pada data QC ini, ketiga fixed FIS memiliki flip rate lebih rendah daripada crisp; Tsukamoto paling rendah, tetapi mean |Δ indeks|-nya bukan yang terkecil. Pilihan metode terbaik bergantung pada metrik, lebar transisi, dan asumsi sisi output. Hasil ini mengukur respons terhadap noise simulasi sesuai asumsi akurasi sensor, bukan gangguan sensor aktual, dan kesesuaian label bukan validasi terhadap label pakar independen.
 
-Implementasi D2 apa adanya (plausibilitas pH 4–11/suhu 15–40/DO 0–20; pH identik ≥ 10 berturut = stuck;
-salinitas 0 dengan celah ≤ 3 di dalam sesi → interpolasi) menghasilkan:
+## Artefak
 
-| Hasil | Target roadmap §8 D2 | Hasil uji |
-|---|---|---|
-| `rejected_implausible` | 153 | **153** |
-| `rejected_stuck` | 0 | **0** |
-| `sal_missing` (baris accepted) | 554 | **554** |
-| ok & punya salinitas | 287 | **287** |
-| sesi yang tersisa | 6 | **6** |
-| `imputed` pada baris accepted | 0 | **0** |
-
-Catatan penting: ada 7 baris yang **memenuhi** syarat interpolasi (celah 1–3 di dalam sesi 2 dan 7),
-tetapi semuanya sudah berstatus `rejected_implausible` karena pH/suhu mustahil → tidak masuk hitungan
-`imputed`. Jadi D2 **tidak ambigu** dan bisa direproduksi 100% — cukup dipakai sebagai self-check
-modul `data_qc.py` milik Toriq.
-
-## 5. Dependency Graph S5
-
-S5 (§9) mengukur flip rate & sensitivitas untuk 7 sistem: crisp, FIS paper ×3, FIS diperbaiki ×3.
-Input yang dibutuhkan:
-
-| Butuh | Dari siapa | Ada? |
-|---|---|---|
-| `real_qc.csv` (D1, 287 baris, `label_std`, `session`) | S2 / Toriq (`data_qc.py`) | ✗ (tapi §4 membuktikan bisa dibuat) |
-| Prediksi FIS paper (68 aturan, D8) | S1 / Arfy (`fis_paper.py`) | ✗ |
-| Prediksi FIS diperbaiki (256 aturan, D4–D7) | S3 / Elyne (`fis_fixed.py`) | ✗ |
-| McNemar + block bootstrap per sesi | S4 / Gabby (`evaluate.py`) | ✗ |
-| Skema `results_s5.csv` (D11) | §8 | spesifikasi ada |
-
-Spesifikasi S5 sendiri sudah lengkap dan tidak bergantung pada kode orang lain **kalau** prediksi
-diberikan sebagai vektor: `perturb()` (D12), `flip_rate()`, `sweep()` bisa ditulis generik atas
-`predict(X) -> index`. Yang tidak bisa ditulis generik: sweep lebar transisi (`mult` 0–3) dan
-sensitivitas cut point/sisi output — keduanya harus memanggil ulang FIS.
-
-**Blocker utama: 0 dari 4 dependency ada.** S5 tidak bisa menghasilkan satu pun angka hari ini.
-
-## 6. Deliverable S5 (checklist dari §9 + §10 + §11)
-
-1. Flip rate kelas, mean |Δ indeks|, % lonjakan ≥ 20 poin — crisp + 3×paper + 3×fixed, 20 perturbasi (D12), seed 42; varian kedua DO seragam ±0,5.
-2. Flip rate **per jarak ke ambang terdekat** (binned).
-3. Sweep lebar transisi `mult` ∈ {0; 0,5; 1; 2; 3} → kesesuaian label vs flip rate vs |Δ indeks|.
-4. Sensitivitas cut point (25/50/75 ± 5) & sisi output (Sugeno pada centroid Mamdani; Tsukamoto arah monoton dibalik) → apakah peringkat 3 metode berubah.
-5. Defuzzify-then-threshold vs `class_argmax` — di `real_qc` dan di grid D10.
-6. Output: `results/figures/s5_flip_rate.png`, `s5_trade_off_lebar.png`, `s5_sensitivitas_cut.png`, `results/results_s5.csv` (kolom D11, 18 kolom).
-
-## 7. Ketidakcocokan Kontrak Tool vs Roadmap
-
-Tool bawaanku (`scan_workspace`, `sanity_gate`, `save_result_row`) ter-hardcode ke spesifikasi lain:
-Kelompok 8, `data/raw/synthetic_pond.csv` 5.400 baris, `clean.csv` 5.383, split `seed42.json`
-3.764/1.619, skenario S0–S7, `results/results.csv` 24 kolom. Repo nyata: Kelompok 1, data asli 994,
-S1–S5, `results_s{n}.csv` 18 kolom. **Keputusan: ikuti roadmap** (sesuai instruksi Aira); tool
-sanity/save tidak dipakai untuk angka repo ini, verifikasi dilakukan manual + lewat `results_s5.csv`.
-
-## 8. Usulan Urutan Kerja
-
-1. `src/robustness.py`: D12 perturb (Gaussian σ = akurasi sensor + varian DO seragam), `flip_rate`,
-   `mean_abs_delta_index`, `pct_spike_ge20`, binning jarak-ke-ambang, `sweep(mult)`. API generik
-   `predict(X) -> index`.
-2. Shim dependency minimal **di luar PR** (hanya agar S5 bisa jalan): D2 QC → `real_qc` 287 baris,
-   D3+D4+D5 label & MF, D6/D7 inferensi 3 metode, FIS paper D8. Semua self-check terhadap target §8
-   (153/554/287/0; rule base 256/256; kasus kewajaran 7/7) sebelum dipakai.
-3. Jalankan 5 butir S5, tulis `results_s5.csv` per baris (per sistem × per setelan), bukan di akhir.
-4. 3 PNG wajib + Restart & Run All notebook S5 → PR ke `main`, reviewer Gabby (§12).
-
-## 9. Risiko
-
-- Shim FIS bisa bikin duplikasi kerja Elyne/Arfy → harus jelas: **shim tidak di-PR ke main**, atau
-  kalau di-PR, diserahkan ke pemilik modul sebagai referensi.
-- Notebook S5 wajib lolos Restart & Run All; kalau bergantung pada shim sementara, notebook bisa
-  rusak saat shim diganti modul resmi → notebook harus `import` dari `src/` saja.
-- 287 baris / 6 sesi → CI block bootstrap lebar; klaim "lebih tahan noise" wajib disertai CI, bukan mean saja.
+- Notebook tereksekusi: `notebooks/S5_noise_sensitivitas.ipynb`
+- Tabel D11: `results/results_s5.csv`
+- Grafik: `results/figures/s5_flip_rate.png`, `s5_trade_off_lebar.png`, `s5_sensitivitas_cut.png`

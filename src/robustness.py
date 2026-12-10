@@ -65,6 +65,7 @@ def class_from_index(index, cuts: Sequence[float] = CUTS) -> np.ndarray:
     out[(idx >= lo) & (idx < mid)] = CL[1]
     out[(idx >= mid) & (idx < hi)] = CL[2]
     out[idx >= hi] = CL[3]
+    out[~np.isfinite(idx)] = "NoOutput"
     return out
 
 
@@ -160,10 +161,58 @@ def flip_rate(
     }
     if index_base is not None and index_pert is not None:
         d = np.abs(np.asarray(index_pert, float) - np.asarray(index_base, float)[None, :])
-        res["mean_abs_delta_index"] = float(d.mean())
-        res["pct_spike_ge20"] = float((d >= spike).mean())
-        res["per_record_mean_abs_delta"] = d.mean(axis=0)
+        valid = np.isfinite(d)
+        n_valid = int(valid.sum())
+        res["index_pair_coverage"] = float(valid.mean())
+        res["mean_abs_delta_index"] = float(d[valid].mean()) if n_valid else np.nan
+        res["pct_spike_ge20"] = float((d[valid] >= spike).mean()) if n_valid else np.nan
+        per_record_n = valid.sum(axis=0)
+        per_record_delta = np.full(d.shape[1], np.nan)
+        np.divide(np.nansum(d, axis=0), per_record_n, out=per_record_delta, where=per_record_n > 0)
+        res["per_record_mean_abs_delta"] = per_record_delta
+        res["per_record_index_pair_coverage"] = valid.mean(axis=0)
     return res
+
+
+def session_bootstrap_ci(
+    values: Sequence[float],
+    session: Sequence,
+    weights: Sequence[float] | None = None,
+    n_boot: int = 1000,
+    seed: int = SEED,
+    level: float = 0.95,
+) -> tuple[float, float]:
+    """Percentile CI for a record metric, resampling whole sessions with replacement."""
+    x = np.asarray(values, dtype=float).ravel()
+    groups = np.asarray(session).ravel()
+    if len(x) != len(groups):
+        raise ValueError("panjang session berbeda dengan values")
+    if n_boot < 1:
+        raise ValueError("n_boot harus >= 1")
+    if not 0 < level < 1:
+        raise ValueError("level harus di antara 0 dan 1")
+    w = np.ones(len(x), dtype=float) if weights is None else np.asarray(weights, dtype=float).ravel()
+    if len(w) != len(x):
+        raise ValueError("panjang weights berbeda dengan values")
+
+    session_ids = pd.unique(groups)
+    if not len(session_ids):
+        raise ValueError("session kosong")
+    blocks = [np.flatnonzero(groups == sid) for sid in session_ids]
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(blocks), size=(n_boot, len(blocks)))
+    samples = np.full(n_boot, np.nan)
+    for i, draw in enumerate(draws):
+        idx = np.concatenate([blocks[j] for j in draw])
+        valid = np.isfinite(x[idx]) & np.isfinite(w[idx]) & (w[idx] > 0)
+        if valid.any():
+            samples[i] = np.average(x[idx][valid], weights=w[idx][valid])
+    samples = samples[np.isfinite(samples)]
+    if not len(samples):
+        raise ValueError("tidak ada nilai valid untuk menghitung CI")
+    tail = (1 - level) / 2
+    low, high = np.quantile(samples, [tail, 1 - tail])
+    return float(low), float(high)
 
 
 def robustness_report(
@@ -191,6 +240,8 @@ def robustness_report(
         idx_pert = np.vstack([np.asarray(predict(fr), dtype=float) for fr in frames])
         base_cls, pert_cls = class_from_index(idx_base, cuts), class_from_index(idx_pert, cuts)
     out = flip_rate(base_cls, pert_cls, idx_base, idx_pert)
+    out["coverage_base"] = float(np.isfinite(idx_base).mean())
+    out["coverage_perturbed"] = float(np.isfinite(idx_pert).mean())
     out["index_base"] = idx_base
     out["index_pert"] = idx_pert          # disimpan untuk sensitivitas cut point (S5 butir 4)
     out["class_base"] = base_cls
@@ -253,7 +304,8 @@ def sweep(
         rep = robustness_report(make_predict(m), X, **kwargs)
         row = {"mult": float(m), "flip_rate": rep["flip_rate"],
                "mean_abs_delta_index": rep.get("mean_abs_delta_index", np.nan),
-               "pct_spike_ge20": rep.get("pct_spike_ge20", np.nan)}
+               "pct_spike_ge20": rep.get("pct_spike_ge20", np.nan),
+               "coverage": rep.get("coverage_base", np.nan)}
         if label_std is not None:
             row["accuracy_vs_label"] = float(np.mean(rep["class_base"] == np.asarray(label_std, dtype=object)))
         rows.append(row)
