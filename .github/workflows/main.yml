@@ -4,6 +4,12 @@ on:
   push:
     branches-ignore:
       - main
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Nama branch yang ingin di-merge ke main"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -11,6 +17,7 @@ permissions:
 jobs:
   merge-to-main:
     runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[no-merge]')"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,9 +29,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Merge pushed branch into main
+      - name: Merge branch into main
         run: |
-          SOURCE_BRANCH="${GITHUB_REF#refs/heads/}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SOURCE_BRANCH="${{ inputs.branch }}"
+          else
+            SOURCE_BRANCH="${GITHUB_REF#refs/heads/}"
+          fi
+
           git checkout main
           git pull origin main
           git merge --no-ff "origin/${SOURCE_BRANCH}" -m "chore: auto-merge ${SOURCE_BRANCH} into main"
