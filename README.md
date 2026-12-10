@@ -12,6 +12,7 @@
 5. Kadek Nathania Gavrila Astika - 5054251050
 
 - **Dataset** : Data sensor kualitas air tambak udang dari program pengabdian masyarakat (Pengmas) 2024, file `data/Data Sampling Pengmas 2024_bulan 5-12 - Sheet1.csv`. Berisi 994 record dengan 4 parameter (DO, pH, suhu, salinitas) dan timestamp. Jumlah record sama dengan dataset paper (994), tetapi periode di file adalah 9 Mei sampai 7 Desember 2024, sedangkan paper menulis Desember 2024 sampai April 2025, sehingga asal data perlu dikonfirmasi ke pemberi data. Project ini hanya memakai data asli ini, tanpa data sintetis.
+- **Dataset eksternal (validasi)** : Data kualitas air 4 tambak udang vannamei intensif di Lombok Utara, Juni sampai Oktober 2025 (64 record, sampling mingguan, DO, pH, suhu, salinitas), file `data/raw/Zenodo 24384619 Lombok vannamei_water_quality.csv`. Sumber: Wahyu dkk. (2026), Zenodo, [https://zenodo.org/records/24384619](https://zenodo.org/records/24384619) (doi:10.5281/zenodo.24384619), lisensi CC BY 4.0.
 
 ## 2. Latar Belakang Singkat
 
