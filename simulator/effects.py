@@ -32,28 +32,39 @@ def water_zone(bounds):
 
 
 # ----------------------------------------------------------------------------- animasi air
-def draw_water_animation(surf, bounds, water_color, t):
+def draw_water_animation(surf, bounds, water_color, t, tint=None):
     """Gambar animasi air: gelombang permukaan + shimmer/caustics bergerak.
 
-    - Gelombang permukaan: garis sinus bergerak di water_top (2 lapis).
+    - Gelombang permukaan: garis sinus bergerak di water_top (2 lapis, lebih tegas).
     - Shimmer: beberapa garis terang tipis bergerak diagonal (efek cahaya di air).
+    - Tint: overlay warna air (RGBA) untuk mempertegas kontras antar kualitas.
 
     Parameter
     ---------
     surf        : Surface tujuan (layar)
     bounds      : Rect akuarium (koordinat layar)
-    water_color : warna air saat ini (tidak dipakai langsung, disediakan untuk ekspansi)
+    water_color : warna air saat ini (dipakai untuk tint bila `tint` None)
     t           : waktu (detik)
+    tint        : tuple RGBA overlay (opsional). Bila None, diturunkan dari water_color.
     """
     b = pygame.Rect(bounds)
     water_top, water_bottom = water_zone(b)
     left, right = b.left + 6, b.right - 6
     width = max(1, right - left)
 
-    # --- gelombang permukaan (2 lapis sinus) ---
-    for layer, (amp, freq, speed, alpha) in enumerate((
-            (5, 0.045, 2.0, 150),
-            (3, 0.075, 3.0, 110))):
+    # --- tint warna air (mempertegas kontras kualitas) ---
+    if tint is None:
+        tint = (*water_color, 80)
+    tint_surf = pygame.Surface((b.width, b.height), pygame.SRCALPHA)
+    tint_surf.fill((0, 0, 0, 0))
+    pygame.draw.rect(tint_surf, tint,
+                     (6, water_top - b.top, b.width - 12, water_bottom - water_top))
+    surf.blit(tint_surf, b.topleft)
+
+    # --- gelombang permukaan (2 lapis sinus, lebih tegas) ---
+    for layer, (amp, freq, speed, alpha, thick) in enumerate((
+            (6, 0.045, 2.0, 200, 3),
+            (3, 0.075, 3.0, 140, 2))):
         pts = []
         for x in range(left, right + 1, 6):
             y = water_top + math.sin((x - left) * freq + t * speed + layer) * amp
@@ -61,7 +72,7 @@ def draw_water_animation(surf, bounds, water_color, t):
         if len(pts) >= 2:
             wave = pygame.Surface((b.width, b.height), pygame.SRCALPHA)
             pygame.draw.lines(wave, (255, 255, 255, alpha), False,
-                              [(px - b.left, py - b.top) for px, py in pts], 2)
+                              [(px - b.left, py - b.top) for px, py in pts], thick)
             surf.blit(wave, b.topleft)
 
     # --- shimmer / caustics bergerak ---
@@ -72,7 +83,7 @@ def draw_water_animation(surf, bounds, water_color, t):
         x0 = left + ((phase * 40) % (width + 120)) - 60
         y0 = water_top + 20 + i * (water_bottom - water_top) / (n + 1)
         length = 60 + 20 * math.sin(phase)
-        pygame.draw.line(shimmer, (255, 255, 255, 40),
+        pygame.draw.line(shimmer, (255, 255, 255, 45),
                          (x0 - b.left, y0 - b.top),
                          (x0 - b.left + length, y0 - b.top - 14), 3)
     surf.blit(shimmer, b.topleft)
@@ -152,7 +163,6 @@ class Celebration:
         for c in self.confetti:
             w = c['size']
             h = c['size'] * 0.6
-            rect = pygame.Rect(-w / 2, -h / 2, w, h)
             piece = pygame.Surface((int(w) + 2, int(h) + 2), pygame.SRCALPHA)
             pygame.draw.rect(piece, c['color'], (1, 1, int(w), int(h)), border_radius=1)
             piece = pygame.transform.rotate(piece, math.degrees(c['rot']))
