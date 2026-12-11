@@ -6,10 +6,9 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 
-import robustness as rb  # noqa: E402
-from data_qc import label_standard  # noqa: E402
+from src import data_qc, robustness as rb  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -34,7 +33,7 @@ def test_class_from_thresholds_matches_official_boundary_labels(feature, value, 
     actual = rb.class_from_thresholds(features)
 
     assert actual.tolist() == [expected]
-    assert actual.tolist() == label_standard(features).tolist()
+    assert actual.tolist() == data_qc.label_standard(features).tolist()
 
 
 def test_class_from_index_preserves_missing_fis_outputs():
