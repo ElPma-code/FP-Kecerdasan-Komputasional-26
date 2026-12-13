@@ -1,4 +1,4 @@
-"""Class App (UI utama) + entry point untuk Shrimp Huzz.
+"""Class App (UI utama) + entry point untuk Shrimp Fuzz Fuzz Fuzz.
 
 Dipisah dari main.py agar file tidak terlalu panjang. main.py meng-import dari sini.
 """
@@ -16,6 +16,7 @@ if str(_ROOT) not in sys.path:
 
 import pygame  # noqa: E402
 
+from simulator import audio as A  # noqa: E402
 from simulator import main as M  # noqa: E402
 from simulator.adapter import METHODS, evaluate  # noqa: E402
 from simulator.effects import Celebration, draw_water_animation  # noqa: E402
@@ -24,6 +25,19 @@ SHRIMP_SIZE = 52
 PINATA_SIZE = 90
 # FPS animasi frame udang (dipakai bila aset animasi tersedia).
 SHRIMP_ANIM_FPS = 4.0
+
+# Durasi splash screen (milidetik) sebelum otomatis masuk ke layar utama.
+SPLASH_MS = 3000
+# Ukuran gambar udang besar di splash screen.
+SPLASH_SHRIMP_SIZE = 260
+# FPS animasi udang di splash screen (lebih hidup dari udang akuarium).
+SPLASH_ANIM_FPS = 8.0
+
+# Teks subjudul (dipakai di splash screen & header layar utama).
+SUBTITLE = "Bandingkan 5 metode FIS"
+
+# Ukuran & posisi tombol mute (pojok kanan atas).
+MUTE_BUTTON_SIZE = 44
 
 
 def _fit_text(text, font, max_w):
@@ -62,6 +76,11 @@ class App:
         self.font_button = M._font(24, bold=True)   # tombol: sedikit lebih kecil
         self.font_preset = M._font(18, bold=True)
         self.font_yay = M._font(44, bold=True)
+        # Font splash screen.
+        self.font_splash_title = M._font(56, bold=True)
+        self.font_splash_sub = M._font(20)
+        # Font ikon mute.
+        self.font_mute = M._font(26, bold=True)
 
         # ---- muat aset ----
         self.assets = {
@@ -81,11 +100,24 @@ class App:
             for state in M.SHRIMP_STATES
         }
 
+        # ---- splash screen: udang besar BERANIMASI (pakai frame shrimp_happy_*) ----
+        # Fallback ke gambar statis bila tidak ada frame animasi.
+        self.splash_shrimp = M.load_asset('shrimp_happy', (SPLASH_SHRIMP_SIZE, SPLASH_SHRIMP_SIZE))
+        self.splash_frames = M.load_animation_asset(
+            'shrimp_happy', (SPLASH_SHRIMP_SIZE, SPLASH_SHRIMP_SIZE))
+        self.splash_animator = (
+            M.FrameAnimator(self.splash_frames, fps=SPLASH_ANIM_FPS)
+            if self.splash_frames else None
+        )
+
         # ---- layout ----
         self.left_rect = pygame.Rect(40, 110, 520, 470)
         self.right_rect = pygame.Rect(600, 110, 560, 470)
         self.button_rect = pygame.Rect(120, 600, 360, 64)
         self.results_rect = pygame.Rect(560, 584, 600, 168)
+        # Tombol mute di pojok kanan atas.
+        self.mute_rect = pygame.Rect(
+            M.WIDTH - MUTE_BUTTON_SIZE - 20, 20, MUTE_BUTTON_SIZE, MUTE_BUTTON_SIZE)
 
         # ---- slider ----
         self.sliders = []
@@ -97,13 +129,18 @@ class App:
             rect = pygame.Rect(sx, sy + i * gap, sw, 10)
             self.sliders.append(M.Slider(key, label, lo, hi, default, step, unit, rect))
 
-        # ---- preset ----
+        # ---- preset: grid 2x2 di dalam panel tablet ----
+        # Baris 1: Baik, Medium | Baris 2: Buruk, Very Bad
         self.preset_rects = []
-        pw, ph = 130, 34
+        pw, ph = 200, 40
+        gap_x, gap_y = 20, 14
         px0 = self.left_rect.left + 40
-        py0 = self.left_rect.bottom - 60
+        py0 = self.left_rect.bottom - 130
         for i, _ in enumerate(M.PRESETS):
-            self.preset_rects.append(pygame.Rect(px0 + i * (pw + 12), py0, pw, ph))
+            row, col = divmod(i, 2)
+            x = px0 + col * (pw + gap_x)
+            y = py0 + row * (ph + gap_y)
+            self.preset_rects.append(pygame.Rect(x, y, pw, ph))
         self.preset_hover = -1
 
         # ---- kawanan udang ----
@@ -121,15 +158,97 @@ class App:
         self.ANALYZE_MS = 1000
         self.shrimp_state = 'happy'
         self.button_hovered = False
+        self.mute_hovered = False
         self.water_color = M.WATER_COLORS['Good']
         self.water_target = M.WATER_COLORS['Good']
         self.water_tint = M.WATER_TINTS['Good']
         self.water_tint_target = M.WATER_TINTS['Good']
         self.bubbles = []
 
+        # ---- audio ----
+        # AudioManager aman: silent bila mixer gagal init / file tidak ada.
+        # Di headless, tetap dibuat (no-op) agar API konsisten untuk test.
+        self.audio = A.create_audio(enabled=True)
+        self._bgm_started = False
+
+        # ---- splash screen ----
+        # Default nonaktif agar test headless (draw/update langsung) tidak terpengaruh.
+        # Diaktifkan oleh run() saat aplikasi benar-benar dijalankan.
+        self.splash_active = False
+        self.splash_start = 0
+
         self._recompute()
         self._sync_animators()
 
+    # ------------------------------------------------------------------ splash
+    def _start_splash(self):
+        """Aktifkan splash screen dan mulai hitung mundur."""
+        self.splash_active = True
+        self.splash_start = pygame.time.get_ticks()
+        # Mulai animasi udang splash dari frame acak agar terasa hidup.
+        if self.splash_animator is not None and len(self.splash_animator) > 0:
+            self.splash_animator._idx = self.rng.randrange(len(self.splash_animator))
+            self.splash_animator._t = 0.0
+        # SFX splash saat splash muncul.
+        self.audio.play_splash()
+
+    def _skip_splash(self):
+        """Tutup splash screen dan masuk ke layar utama."""
+        self.splash_active = False
+        # BGM + ambience mulai setelah splash selesai.
+        self._start_bgm()
+
+    def _start_bgm(self):
+        """Putar BGM & ambience sekali (idempoten)."""
+        if self._bgm_started:
+            return
+        self._bgm_started = True
+        self.audio.play_bgm()
+        self.audio.play_ambience()
+
+    def _draw_splash(self):
+        """Gambar splash screen: udang besar BERANIMASI + judul ceria + subjudul kecil."""
+        self.screen.fill(M.SKY_LIGHT)
+
+        # Latar bergradasi lembut (langit -> pasir) agar ceria.
+        bands = 40
+        for i in range(bands):
+            t = i / (bands - 1)
+            col = (int(M.SKY_LIGHT[0] + (M.SAND[0] - M.SKY_LIGHT[0]) * t),
+                   int(M.SKY_LIGHT[1] + (M.SAND[1] - M.SKY_LIGHT[1]) * t),
+                   int(M.SKY_LIGHT[2] + (M.SAND[2] - M.SKY_LIGHT[2]) * t))
+            y = int(M.HEIGHT * i / bands)
+            pygame.draw.rect(self.screen, col, (0, y, M.WIDTH, M.HEIGHT // bands + 1))
+
+        # Udang besar di tengah: pakai frame animasi bila ada, jika tidak gambar statis.
+        t = pygame.time.get_ticks() / 1000.0
+        bob = math.sin(t * 2.0) * 8
+        img = None
+        if self.splash_animator is not None:
+            img = self.splash_animator.current()
+        if img is None:
+            img = self.splash_shrimp
+        ix = M.WIDTH // 2 - img.get_width() // 2
+        iy = int(M.HEIGHT * 0.30) - img.get_height() // 2 + bob
+        self.screen.blit(img, (ix, iy))
+
+        # Judul ceria dengan stroke.
+        title = M.render_text_with_stroke(
+            self.font_splash_title, "Shrimp Fuzz Fuzz Fuzz",
+            M.CORAL, M.CORAL_DARK, stroke_width=3)
+        self.screen.blit(title, (M.WIDTH // 2 - title.get_width() // 2,
+                                 int(M.HEIGHT * 0.62)))
+
+        # Subjudul kecil di paling bawah.
+        sub = self.font_splash_sub.render(SUBTITLE, True, M.TEXT_DIM)
+        self.screen.blit(sub, (M.WIDTH // 2 - sub.get_width() // 2, M.HEIGHT - 60))
+
+        # Petunjuk skip.
+        hint = self.font_tiny.render(
+            "Klik layar atau tekan Spasi untuk mulai", True, M.TEXT_DIM)
+        self.screen.blit(hint, (M.WIDTH // 2 - hint.get_width() // 2, M.HEIGHT - 34))
+
+    # ------------------------------------------------------------------ helpers
     def _spawn_shrimps(self):
         self.shrimps = []
         for _ in range(6):
@@ -168,10 +287,15 @@ class App:
         for s in self.sliders:
             s.value = s._quantize(vals[s.key])
         self._recompute()
+        # SFX klik saat preset dipilih.
+        self.audio.play_click()
 
     def _start_analysis(self):
         self.analyzing = True
         self.analyze_start = pygame.time.get_ticks()
+        # SFX klik + analyzing.
+        self.audio.play_click()
+        self.audio.play_analyzing()
 
     def _finish_analysis(self):
         self._recompute()
@@ -179,24 +303,61 @@ class App:
         mamdani_cls = self.result['mamdani']['class']
         self.shrimp_state = M.CLASS_TO_SHRIMP_STATE.get(mamdani_cls, 'dead')
         self._sync_animators()
+        # SFX hasil sesuai kelas Mamdani.
+        self.audio.play_result(mamdani_cls)
         if mamdani_cls == 'Good':
             self.celebration.trigger()
+            # SFX selebrasi barengan confetti/pinata.
+            self.audio.play_celebration()
         else:
             self.celebration.stop()
 
+    def _toggle_mute(self):
+        """Balik mute audio. Return status muted baru."""
+        return self.audio.toggle_mute()
+
+    # ------------------------------------------------------------------ events
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                continue
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.running = False
-            elif event.type == pygame.MOUSEMOTION:
+                continue
+            # Tombol 'M' untuk mute/unmute (berlaku juga saat splash).
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_m:
+                self._toggle_mute()
+                continue
+
+            # Saat splash aktif: klik / spasi untuk skip, selain itu abaikan input.
+            if self.splash_active:
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    self._skip_splash()
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    self._skip_splash()
+                continue
+
+            if event.type == pygame.MOUSEMOTION:
+                was_button = self.button_hovered
+                was_mute = self.mute_hovered
                 self.button_hovered = self.button_rect.collidepoint(event.pos)
+                self.mute_hovered = self.mute_rect.collidepoint(event.pos)
                 self.preset_hover = -1
                 for i, r in enumerate(self.preset_rects):
                     if r.collidepoint(event.pos):
                         self.preset_hover = i
+                # SFX hover saat mulai hover tombol/preset/mute.
+                if (self.button_hovered and not was_button) or \
+                        (self.mute_hovered and not was_mute) or \
+                        (self.preset_hover >= 0):
+                    self.audio.play_hover()
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                # Tombol mute.
+                if self.mute_rect.collidepoint(event.pos):
+                    self._toggle_mute()
+                    self.audio.play_click()
+                    continue
                 if self.button_rect.collidepoint(event.pos) and not self.analyzing:
                     self._start_analysis()
                     continue
@@ -206,12 +367,23 @@ class App:
                         break
             if not self.analyzing:
                 for s in self.sliders:
-                    s.handle_event(event)
+                    if s.handle_event(event):
+                        # SFX slider (throttle di AudioManager).
+                        self.audio.play_slider()
 
+    # ------------------------------------------------------------------ update
     def update(self):
         now = pygame.time.get_ticks()
         dt = min(max(self.clock.get_time() / 1000.0, 0.0), 0.1)
         t = now / 1000.0
+
+        # Splash screen: animasikan udang + auto-tutup setelah SPLASH_MS.
+        if self.splash_active:
+            if self.splash_animator is not None:
+                self.splash_animator.update(dt)
+            if now - self.splash_start >= SPLASH_MS:
+                self._skip_splash()
+            return
 
         if self.analyzing and now - self.analyze_start >= self.ANALYZE_MS:
             self._finish_analysis()
@@ -241,7 +413,13 @@ class App:
 
         self.celebration.update(dt)
 
+    # ------------------------------------------------------------------ draw
     def draw(self):
+        if self.splash_active:
+            self._draw_splash()
+            pygame.display.flip()
+            return
+
         self.screen.fill(M.SAND)
         self._draw_header()
         self._draw_tablet()
@@ -249,6 +427,7 @@ class App:
         self._draw_button()
         self._draw_results()
         self._draw_disclaimer()
+        self._draw_mute_button()
         if self.analyzing:
             self._draw_analyzing_overlay()
         pygame.display.flip()
@@ -263,12 +442,29 @@ class App:
             y2 = 46 + math.sin(rad) * 40
             pygame.draw.line(self.screen, M.SUN, (x1, y1), (x2, y2), 3)
 
-        title = self.font_title.render("Shrimp Huzz", True, M.SEA_DEEP)
+        title = self.font_title.render("Shrimp Fuzz Fuzz Fuzz", True, M.SEA_DEEP)
         self.screen.blit(title, (40, 24))
         sub = self.font_small.render(
-            "Simulator Perbandingan Metode FIS — cek kualitas air untuk si udang!",
-            True, M.TEXT_DIM)
+            f"{SUBTITLE} — cek kualitas air untuk si udang!", True, M.TEXT_DIM)
         self.screen.blit(sub, (42, 70))
+
+    def _draw_mute_button(self):
+        """Tombol mute 🔊/🔇 di pojok kanan atas."""
+        r = self.mute_rect
+        base = (255, 158, 112) if self.mute_hovered else M.PANEL
+        border = M.CORAL if self.mute_hovered else M.SEA
+        pygame.draw.rect(self.screen, base, r, border_radius=r.height // 2)
+        pygame.draw.rect(self.screen, border, r, width=2, border_radius=r.height // 2)
+        label = self.audio.mute_label()
+        # Render emoji/teks; fallback ke teks ASCII bila font tidak mendukung emoji.
+        try:
+            txt = self.font_mute.render(label, True, M.TEXT)
+        except Exception:
+            txt = self.font_mute.render("M", True, M.TEXT)
+        if txt.get_width() == 0:
+            txt = self.font_mute.render("M", True, M.TEXT)
+        self.screen.blit(txt, (r.centerx - txt.get_width() // 2,
+                               r.centery - txt.get_height() // 2))
 
     def _draw_tablet(self):
         self.screen.blit(self.assets['tablet_panel'], self.left_rect.topleft)
@@ -277,8 +473,6 @@ class App:
         for s in self.sliders:
             s.draw(self.screen, self.font_label, self.font_value)
 
-        lbl = self.font_tiny.render("Contoh demo:", True, M.TEXT_DIM)
-        self.screen.blit(lbl, (self.left_rect.left + 40, self.preset_rects[0].top - 22))
         for i, (name, *_rest) in enumerate(M.PRESETS):
             r = self.preset_rects[i]
             hovered = (self.preset_hover == i)
@@ -323,9 +517,21 @@ class App:
         self.screen.blit(tag, (self.right_rect.left + 16, self.right_rect.top + 12))
 
     def _draw_button(self):
-        img = self.assets['button_hover' if self.button_hovered else 'button_normal']
-        self.screen.blit(img, self.button_rect.topleft)
-        # Teks putih dengan stroke gelap agar kontras di atas oranye.
+        """Tombol 'CEK KUALITAS AIR!' sebagai SATU rounded rectangle oranye solid.
+
+        Tidak memakai asset gambar (yang bisa menimbulkan efek shadow/highlight dobel).
+        Warna berubah sedikit saat hover agar tetap terasa interaktif.
+        """
+        base = (255, 158, 112) if self.button_hovered else M.CORAL
+        dark = M.CORAL if self.button_hovered else M.CORAL_DARK
+        # Bayangan tipis di bawah (satu lapis saja, tidak menutupi teks).
+        shadow = self.button_rect.move(0, 4)
+        pygame.draw.rect(self.screen, dark, shadow, border_radius=self.button_rect.height // 2)
+        # Badan tombol solid.
+        pygame.draw.rect(self.screen, base, self.button_rect, border_radius=self.button_rect.height // 2)
+        pygame.draw.rect(self.screen, dark, self.button_rect, width=3,
+                         border_radius=self.button_rect.height // 2)
+        # Teks putih dengan stroke gelap, tepat di tengah.
         label = M.render_text_with_stroke(
             self.font_button, "CEK KUALITAS AIR!",
             M.BUTTON_TEXT, M.BUTTON_TEXT_STROKE, stroke_width=2)
@@ -401,11 +607,14 @@ class App:
         self.screen.blit(txt, (40, M.HEIGHT - 24))
 
     def run(self):
+        # Tampilkan splash screen dulu sebelum layar utama.
+        self._start_splash()
         while self.running:
             self.handle_events()
             self.update()
             self.draw()
             self.clock.tick(M.FPS)
+        self.audio.stop_all()
         pygame.quit()
 
 

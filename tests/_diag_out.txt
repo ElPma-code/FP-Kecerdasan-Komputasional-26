@@ -1,0 +1,6 @@
+mamdani: 154/20000 titik class != class_argmax
+  contoh: [9.96, 9.08, 35.06, 5.24] class=Bad argmax=Very Bad index=25.19
+sugeno: 204/20000 titik class != class_argmax
+  contoh: [7.35, 7.29, 32.93, 19.88] class=Bad argmax=Medium index=49.94
+tsukamoto: 984/20000 titik class != class_argmax
+  contoh: [7.61, 7.27, 23.39, 14.11] class=Bad argmax=Very Bad index=25.01

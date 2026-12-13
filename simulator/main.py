@@ -1,10 +1,15 @@
-"""Entry point UI Pygame: Shrimp Huzz — Simulator Perbandingan Metode FIS.
+"""Entry point UI Pygame: Shrimp Fuzz Fuzz Fuzz — Simulator Perbandingan Metode FIS.
 
 Layout 2 kolom: KIRI tablet input + slider + preset + tombol; KANAN akuarium + hasil.
 4 STATE UDANG: Good->happy, Medium->mid, Bad->mad, Very Bad->dead.
 Semua logika fuzzy dari simulator.adapter (membungkus src/fis_fixed.py & src/fis_paper.py).
 
 Prototipe programatik (fallback aset) ada di simulator/proto.py.
+
+Cara menjalankan (dari root repo):
+    python -m simulator.main          # UI Pygame (ada splash screen 3 detik)
+    python -m simulator.adapter       # smoke test headless adapter
+    pytest tests/test_simulator_adapter.py
 """
 from __future__ import annotations
 
@@ -20,12 +25,12 @@ if str(_ROOT) not in sys.path:
 
 import pygame  # noqa: E402
 
-from simulator.adapter import METHODS, evaluate  # noqa: E402
 from simulator.animation import FrameAnimator, load_animation  # noqa: E402
-from simulator.effects import Celebration, draw_water_animation, water_zone  # noqa: E402,F401
+# Konstanta zona air bersumber tunggal dari effects.py (hindari duplikasi yang bisa drift).
+from simulator.effects import SAND_TOP_FRAC, WATER_SURFACE_FRAC, water_zone  # noqa: E402,F401
 from simulator.proto import PROTO_BUILDERS, _proto_knob  # noqa: E402
 
-APP_TITLE = "Shrimp Huzz — Simulator Perbandingan Metode FIS"
+APP_TITLE = "Shrimp Fuzz Fuzz Fuzz — Simulator Perbandingan Metode FIS"
 WIDTH, HEIGHT = 1180, 760
 FPS = 60
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
@@ -151,8 +156,7 @@ SHRIMP_BOB_HZ = 0.3
 SHRIMP_SWAY_HZ = 0.2
 SHRIMP_SWIM_SPEED = 4.0
 
-WATER_SURFACE_FRAC = 0.30
-SAND_TOP_FRAC = 0.84
+# WATER_SURFACE_FRAC & SAND_TOP_FRAC di-import dari simulator.effects (sumber tunggal).
 
 
 def _font(size, bold=False):
