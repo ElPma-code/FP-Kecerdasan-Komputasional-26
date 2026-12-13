@@ -1,0 +1,24 @@
+# Folder aset audio Shrimp Fuzz Fuzz Fuzz.
+#
+# Format yang disepakati:
+#   - .ogg untuk BGM / ambience (loop)
+#   - .wav untuk SFX (one-shot)
+#
+# Daftar file yang diharapkan (lihat simulator/audio.py):
+#   bgm_theme.ogg            (loop utama)
+#   amb_underwater.ogg       (loop ambient, volume 0.15)
+#   sfx_click.wav
+#   sfx_hover.wav
+#   sfx_slider.wav
+#   sfx_splash.wav
+#   sfx_analyzing.wav
+#   sfx_result_good.wav
+#   sfx_result_medium.wav
+#   sfx_result_bad.wav
+#   sfx_result_verybad.wav
+#   sfx_result_nooutput.wav
+#   sfx_celebration.wav      (khusus hasil 'Good', barengan confetti/pinata)
+#
+# Placeholder programatik (beep/chime) akan dibuat otomatis oleh
+# simulator.audio.ensure_placeholders() bila file belum ada. File asli dari
+# desainer TIDAK akan ditimpa (kecuali force=True).
